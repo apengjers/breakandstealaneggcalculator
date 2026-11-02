@@ -40,14 +40,17 @@
   const WHATSAPP_NUMBER = "62895385303546";
   const items = {
     pickaxe: [
-      {name:"Sci Fi Pickaxe", rarity:"Void", cost:"75Qa", stat:"75B", art:"pickaxe", slot:0},
-      {name:"Enchanted Pickaxe", rarity:"Omega", cost:"200Qa", stat:"250B", art:"pickaxe", slot:1},
-      {name:"Haunted Pickaxe", rarity:"Omega", cost:"1Qi", stat:"1T", art:"pickaxe", slot:2}
+      {name:"Sci Fi Pickaxe", rarity:"Void", cost:"75Qa", stat:"75B", art:"pickaxe-cards.png", slot:0},
+      {name:"Enchanted Pickaxe", rarity:"Omega", cost:"200Qa", stat:"250B", art:"pickaxe-cards.png", slot:1},
+      {name:"Haunted Pickaxe", rarity:"Omega", cost:"1Qi", stat:"1T", art:"pickaxe-cards.png", slot:2},
+      {name:"Castle Pickaxe", rarity:"Spectral", cost:"2Qi", stat:"2T", art:"pickaxe-cards-2.png", slot:0},
+      {name:"Fairy Pickaxe", rarity:"Ethereal", cost:"5Qi", stat:"4T", art:"pickaxe-cards-2.png", slot:1},
+      {name:"Dragon Pickaxe", rarity:"Ethereal", cost:"25Qi", stat:"15T", art:"pickaxe-cards-2.png", slot:2}
     ],
     trail: [
-      {name:"Laser Trail", rarity:"Celestial", cost:"8T", stat:"4K", art:"trail", slot:0},
-      {name:"Moonlight Trail", rarity:"Celestial", cost:"100T", stat:"10K", art:"trail", slot:1},
-      {name:"Spooky Trail", rarity:"Inferno", cost:"1.5Qa", stat:"25K", art:"trail", slot:2}
+      {name:"Laser Trail", rarity:"Celestial", cost:"8T", stat:"4K", art:"trail-cards.png", slot:0},
+      {name:"Moonlight Trail", rarity:"Celestial", cost:"100T", stat:"10K", art:"trail-cards.png", slot:1},
+      {name:"Spooky Trail", rarity:"Inferno", cost:"1.5Qa", stat:"25K", art:"trail-cards.png", slot:2}
     ]
   };
   const multipliers = {"":1,K:1e3,M:1e6,B:1e9,T:1e12,QA:1e15,Q:1e15,QI:1e18};
@@ -57,14 +60,15 @@
   function parseAmount(raw){const cleaned=raw.trim().replace(/[$,\s]/g,"").toUpperCase();const match=cleaned.match(/^((?:\d+\.?\d*)|(?:\.\d+))(K|M|B|T|QA|QI|Q)?$/);if(!match)return NaN;return Number(match[1])*(multipliers[match[2]]||1)}
   function compact(n){if(n>=1e18)return fmtNum(n/1e18)+"Qi";if(n>=1e15)return fmtNum(n/1e15)+"Qa";if(n>=1e12)return fmtNum(n/1e12)+"T";if(n>=1e9)return fmtNum(n/1e9)+"B";if(n>=1e6)return fmtNum(n/1e6)+"M";if(n>=1e3)return fmtNum(n/1e3)+"K";return fmtNum(n)}
   function duration(seconds){if(!Number.isFinite(seconds))return "—";let d=Math.floor(seconds/86400);seconds%=86400;let h=Math.floor(seconds/3600);seconds%=3600;let m=Math.floor(seconds/60);let s=Math.round(seconds%60);if(s===60){s=0;m++}if(m===60){m=0;h++}if(h===24){h=0;d++}const parts=[];if(d)parts.push(d+" hari");if(h)parts.push(h+" jam");if(m)parts.push(m+" menit");if(!d&&!h&&!m||s)parts.push(s+" detik");return parts.slice(0,2).join(" ")}
-  function renderTargets(){selectedIndex=0;picker.innerHTML=items[kind].map((x,i)=>`<button type="button" class="item-option${i===selectedIndex?" selected":""}" style="--card-art:url('${x.art==="pickaxe"?"pickaxe-cards.png":"trail-cards.png"}');--card-position:${x.slot*50}%" aria-label="Pilih ${x.name}, ${x.rarity}, harga $${x.cost}, ${kind==="pickaxe"?"damage":"speed boost"} ${x.stat}" aria-pressed="${i===selectedIndex}"><span class="picked" aria-hidden="true">✓</span></button>`).join("");picker.querySelectorAll(".item-option").forEach((btn,i)=>btn.addEventListener("click",()=>{selectedIndex=i;picker.querySelectorAll(".item-option").forEach((b,j)=>{b.classList.toggle("selected",j===i);b.setAttribute("aria-pressed",String(j===i))});updateInfo()}));document.querySelector("#kind-label").textContent=kind==="pickaxe"?"Pickaxe":"Trail";updateInfo();document.querySelector("#result").style.display="none";document.querySelector("#placeholder").style.display="block";error.style.display="none"}
-  function updateInfo(){const x=items[kind][selectedIndex];const statLabel=kind==="pickaxe"?"Damage":"Speed Boost";info.innerHTML=`<span class="chip">${x.rarity}</span><span class="chip">Harga $${x.cost}</span><span class="chip">${statLabel} ${x.stat}</span>`}
+  function renderTargets(){selectedIndex=0;picker.innerHTML=items[kind].map((x,i)=>`<button type="button" class="item-option${i===selectedIndex?" selected":""}" style="--card-art:url('${x.art||"trail-cards.png"}');--card-position:${x.slot*50}%" aria-label="Pilih ${x.name}, ${x.rarity}, harga $${x.cost}, ${kind==="pickaxe"?"power":"speed boost"} ${x.stat}" aria-pressed="${i===selectedIndex}"><span class="picked" aria-hidden="true">✓</span></button>`).join("");picker.querySelectorAll(".item-option").forEach((btn,i)=>btn.addEventListener("click",()=>{selectedIndex=i;picker.querySelectorAll(".item-option").forEach((b,j)=>{b.classList.toggle("selected",j===i);b.setAttribute("aria-pressed",String(j===i))});updateInfo()}));document.querySelector("#kind-label").textContent=kind==="pickaxe"?"Pickaxe":"Trail";updateInfo();document.querySelector("#result").style.display="none";document.querySelector("#placeholder").style.display="block";error.style.display="none"}
+  function updateInfo(){const x=items[kind][selectedIndex];const statLabel=kind==="pickaxe"?"Power":"Speed Boost";info.innerHTML=`<span class="chip">${x.rarity}</span><span class="chip">Harga $${x.cost}</span><span class="chip">${statLabel} ${x.stat}</span>`}
   document.querySelectorAll(".segmented button").forEach(btn=>btn.addEventListener("click",()=>{kind=btn.dataset.kind;document.querySelectorAll(".segmented button").forEach(b=>{const active=b===btn;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active))});renderTargets()}));
   document.querySelector("#calculate").addEventListener("click",()=>{const earning=parseAmount(document.querySelector("#earning").value);const target=items[kind][selectedIndex];if(!Number.isFinite(earning)||earning<=0){error.textContent="Masukkan earning per detik yang valid, contoh: 1T.";error.style.display="block";return}error.style.display="none";const hasX2=document.querySelector("#x2-money").value==="yes";const effectiveEarning=earning*(hasX2?2:1);const base=parseAmount(target.cost)/effectiveEarning;document.querySelector("#placeholder").style.display="none";document.querySelector("#result").style.display="block";document.querySelector("#result-name").textContent=target.name;const estimate=base*1.2;document.querySelector("#result-time").textContent=duration(estimate);document.querySelector("#result-cost").textContent="$"+target.cost;document.querySelector("#result-earning").textContent="$"+compact(effectiveEarning)+" / detik";const message=`Halo, saya mau tanya/order ${target.name} (harga $${target.cost}). Kalkulasi earning saya $${compact(effectiveEarning)}/detik${hasX2?" (X2 Money aktif)":""}, estimasi ${duration(estimate)}.`;document.querySelector("#whatsapp").href=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;if(window.matchMedia("(max-width: 760px)").matches){requestAnimationFrame(()=>document.querySelector(".result-card").scrollIntoView({behavior:"smooth",block:"start"}))}});
   renderTargets();
 </script>
 </body>
 </html>
+
 
 
 
