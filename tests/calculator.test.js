@@ -57,3 +57,22 @@ test("uang sekarang mengurangi sisa target", () => {
   app.calculate("1T");
   assert.equal(app.$("#error").style.display, "block");
 });
+
+test("input terakhir dipulihkan saat halaman dibuka lagi", () => {
+  const app = load();
+  app.tabs[1].handlers.click();
+  app.pick(2);
+  app.calculate("5B");
+  const again = load(app.store);
+  assert.equal(again.$("#earning").value, "5B");
+  again.calculate("5B");
+  assert.equal(again.$("#result-name").textContent, "Spooky Trail");
+});
+
+test("data tersimpan yang rusak diabaikan", () => {
+  for (const bad of ["{", "null", '{"kind":"x"}', '{"kind":"trail","index":99}']) {
+    const app = load({ "egg-calculator": bad });
+    app.calculate("1T");
+    assert.equal(app.$("#result").style.display, "block", bad);
+  }
+});
