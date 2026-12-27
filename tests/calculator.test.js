@@ -43,3 +43,17 @@ test("earning tidak valid menampilkan error", () => {
   app.calculate("abc");
   assert.equal(app.$("#error").style.display, "block");
 });
+
+test("uang sekarang mengurangi sisa target", () => {
+  const app = load();
+  app.$("#saved-money").value = "37,5Qa";
+  app.calculate("1T");
+  assert.equal(app.$("#result-time").textContent, "12 jam 30 menit");
+  assert.equal(app.$("#result-cost").textContent, "$37.5Qa");
+  app.$("#saved-money").value = "80Qa";
+  app.calculate("1T");
+  assert.equal(app.$("#result-time").textContent, "Uangmu sudah cukup!");
+  app.$("#saved-money").value = "abc";
+  app.calculate("1T");
+  assert.equal(app.$("#error").style.display, "block");
+});
